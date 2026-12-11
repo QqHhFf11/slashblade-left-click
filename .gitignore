@@ -1,0 +1,31 @@
+# Local Gradle, IDE, run and build output
+.gradle/
+build/
+.idea/
+.run/
+run/
+run-data/
+out/
+bin/
+repo/
+.vscode/
+.settings/
+*.iml
+*.ipr
+*.iws
+*.launch
+.classpath
+.project
+.metadata
+.DS_Store
+**/src/generated/**/.cache/
+# Never commit local dependencies or release binaries (except the wrappers).
+*.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+*.class
+*.log
+*.zip
+.env
+.env.*
+local.properties
+gradle-local.properties
