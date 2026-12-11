@@ -52,11 +52,13 @@ public class MixinMinecraft {
         }
         InputConstants.Key key = mc.options.keyUse.getKey();
         long window = mc.getWindow().getWindow();
-        return switch (key.getType()) {
-            case MOUSE -> GLFW.glfwGetMouseButton(window, key.getValue()) != GLFW.GLFW_PRESS;
-            case KEYSYM -> key.getValue() < 0 || !InputConstants.isKeyDown(window, key.getValue());
-            case SCANCODE -> true;
-        };
+        if (key.getType() == InputConstants.Type.MOUSE) {
+            return GLFW.glfwGetMouseButton(window, key.getValue()) != GLFW.GLFW_PRESS;
+        }
+        if (key.getType() == InputConstants.Type.KEYSYM) {
+            return key.getValue() < 0 || !InputConstants.isKeyDown(window, key.getValue());
+        }
+        return true;
     }
 
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
