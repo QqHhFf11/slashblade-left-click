@@ -63,6 +63,11 @@ public class LeftSB {
 
         if (!(event.getButton()==0)) return;
 
+        if (player.isUsingItem()
+                && player.getUsedItemHand() == InteractionHand.OFF_HAND) {
+            return;
+        }
+
         if(event.getAction()== GLFW.GLFW_PRESS) {
             mc.gameMode.useItem(player, InteractionHand.MAIN_HAND);
             //KeyMapping.set(mc.options.keyUse.getKey(), true);
