@@ -1,19 +1,20 @@
 package com.qhf.leftsb.mixin;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.qhf.leftsb.ClientConfig;
+import com.qhf.leftsb.SyntheticUseState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import static com.qhf.leftsb.SBCompat.isSlashBlade;
@@ -34,31 +35,67 @@ public class MixinMinecraft {
     ) {
         if (isSlashBlade(player)
                 && (hand == InteractionHand.MAIN_HAND
-                || !ClientConfig.allowOffhandRightClick()
-                || leftsb$isSyntheticUse())) {
+                || !leftsb$allowsOffhand())) {
             return InteractionResult.PASS;
         }
 
         return gameMode.useItem(player, hand);
     }
 
-    // The original left-click handlers set keyUse down to sustain SlashBlade attacks.
-    // Do not let that synthetic hold initiate offhand item use.
+    // Block before useItemOn performs prediction or sends the interaction packet.
+    // Leave main-hand block activation and all entity interactions untouched.
+    @Redirect(
+            method = "startUseItem",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;useItemOn(Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;"
+            )
+    )
+    private InteractionResult leftsb$redirectUseItemOn(
+            MultiPlayerGameMode gameMode, LocalPlayer player,
+            InteractionHand hand, BlockHitResult hitResult
+    ) {
+        if (hand == InteractionHand.OFF_HAND
+                && isSlashBlade(player)
+                && !player.getOffhandItem().isEmpty()
+                && !leftsb$allowsOffhand()) {
+            return InteractionResult.PASS;
+        }
+        return gameMode.useItemOn(player, hand, hitResult);
+    }
+
     @Unique
-    private boolean leftsb$isSyntheticUse() {
+    private boolean leftsb$queuedUseClick;
+
+    // The first call is inside the vanilla consumeClick loop. The second
+    // call is the held-key repeat, which may be driven by our synthetic hold.
+    @Inject(method = "handleKeybinds", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/Minecraft;startUseItem()V", ordinal = 0))
+    private void leftsb$beforeQueuedUse(CallbackInfo ci) {
+        leftsb$queuedUseClick = true;
+    }
+
+    @Inject(method = "handleKeybinds", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/Minecraft;startUseItem()V", ordinal = 0,
+            shift = At.Shift.AFTER))
+    private void leftsb$afterQueuedUse(CallbackInfo ci) {
+        leftsb$queuedUseClick = false;
+    }
+
+    @Inject(method = "setWindowActive", at = @At("HEAD"))
+    private void leftsb$onWindowFocus(boolean focused, CallbackInfo ci) {
+        if (!focused) {
+            SyntheticUseState.reset();
+            leftsb$queuedUseClick = false;
+        }
+    }
+
+    @Unique
+    private boolean leftsb$allowsOffhand() {
         Minecraft mc = (Minecraft) (Object) this;
-        if (!mc.options.keyAttack.isDown()) {
-            return false;
-        }
-        InputConstants.Key key = mc.options.keyUse.getKey();
-        long window = mc.getWindow().getWindow();
-        if (key.getType() == InputConstants.Type.MOUSE) {
-            return GLFW.glfwGetMouseButton(window, key.getValue()) != GLFW.GLFW_PRESS;
-        }
-        if (key.getType() == InputConstants.Type.KEYSYM) {
-            return key.getValue() < 0 || !InputConstants.isKeyDown(window, key.getValue());
-        }
-        return true;
+        return ClientConfig.allowOffhandRightClick()
+                && mc.isWindowActive()
+                && SyntheticUseState.permitsOffhand(leftsb$queuedUseClick);
     }
 
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)

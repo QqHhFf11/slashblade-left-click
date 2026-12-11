@@ -47,11 +47,11 @@ public class SlashBladeLeftClickClient {
         if(event.getAction()== GLFW.GLFW_PRESS) {
             mc.gameMode.useItem(player, InteractionHand.MAIN_HAND);
             //KeyMapping.set(mc.options.keyUse.getKey(), true);
-            if(mc.options.keyAttack.isDown())mc.options.keyUse.setDown(true);
+            if(mc.options.keyAttack.isDown())SyntheticUseState.setDown(mc.options.keyUse, true);
         }else if(event.getAction()==GLFW.GLFW_RELEASE){
             mc.gameMode.releaseUsingItem(player);
             //KeyMapping.set(mc.options.keyUse.getKey(), false);
-            if(mc.options.keyAttack.isDown())mc.options.keyUse.setDown(false);
+            if(mc.options.keyAttack.isDown())SyntheticUseState.setDown(mc.options.keyUse, false);
         }
     }
 
@@ -67,9 +67,9 @@ public class SlashBladeLeftClickClient {
         if (!(event.getButton()==0)) return;
 
         if(event.getAction() == GLFW.GLFW_PRESS) {
-            if(mc.options.keyAttack.isDown())mc.options.keyUse.setDown(true);
+            if(mc.options.keyAttack.isDown())SyntheticUseState.setDown(mc.options.keyUse, true);
         }else if(event.getAction()==GLFW.GLFW_RELEASE){
-            if(mc.options.keyAttack.isDown())mc.options.keyUse.setDown(false);
+            if(mc.options.keyAttack.isDown())SyntheticUseState.setDown(mc.options.keyUse, false);
         }
     }
 }

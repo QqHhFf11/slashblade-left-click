@@ -3,6 +3,7 @@
 ## 1.1.0 (pending validation)
 
 - Added an opt-in client setting, `allowOffhandRightClick` (default false), for normal offhand item use while holding a SlashBlade in the main hand.
+- Gate offhand use-on-block before prediction or packet submission, and distinguish genuine use binding clicks/holds from synthetic attack holds without physical-key polling.
 - Kept existing left-click input handlers, SlashBlade detection, main-hand air/item-use interception and block/entity interaction order.
 - Added English and Simplified Chinese configuration labels and tooltips.
 - Added Forge's config screen and reused NeoForge's existing config screen factory.

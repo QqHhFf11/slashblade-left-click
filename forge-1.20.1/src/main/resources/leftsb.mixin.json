@@ -10,6 +10,7 @@
   },
   "refmap": "leftsb.refmap.json",
   "client": [
-    "MixinMinecraft"
+    "MixinMinecraft",
+    "MixinKeyMapping"
   ]
 }

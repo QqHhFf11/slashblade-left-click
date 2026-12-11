@@ -33,7 +33,7 @@ allowOffhandRightClick = false
 
 Default: **off**, preserving the original item-use interception.
 
-When on, normal offhand item use (e.g. shield, food or bow) is allowed with a SlashBlade in the main hand; main-hand item use through the right-click item-use path stays intercepted. Normal entity and block interaction priority is unchanged: a chest can consume the interaction before item use, and placement of a block item such as a torch follows the existing vanilla/loader block interaction path, even with the option off. The setting does not change block or entity interaction behavior.
+When on, normal offhand item use (e.g. shield, food or bow) is allowed with a SlashBlade in the main hand; main-hand item use through the right-click item-use path stays intercepted. Offhand item use on blocks (including placement of torches and other block items) is also allowed only when the setting is on and the Use Item binding is genuinely activated. Main-hand block activation and entity interaction retain vanilla/loader priority; the addon does not intercept entity interactions. Offhand item-dependent interactions with modded blocks may be suppressed when offhand item use is disabled.
 
 Left-click handling is unchanged. An attack-generated synthetic use hold must not start offhand item use; use the normal Use Item binding independently for offhand use.
 
