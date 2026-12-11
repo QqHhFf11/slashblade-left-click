@@ -1,0 +1,5 @@
+{
+  "leftsb.configuration.title": "SlashBlade 左键攻击",
+  "leftsb.configuration.allowOffhandRightClick": "允许副手右键使用",
+  "leftsb.configuration.allowOffhandRightClick.tooltip": "主手持有拔刀剑时，允许正常使用副手物品。主手物品右键使用仍被拦截。默认关闭。"
+}

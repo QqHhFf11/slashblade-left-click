@@ -310,3 +310,9 @@ tasks.withType(JavaCompile).configureEach {
 //    }
 //
 //}
+
+tasks.named("jar", Jar).configure {
+    from(rootProject.file("../LICENSE")) {
+        into "META-INF"
+    }
+}

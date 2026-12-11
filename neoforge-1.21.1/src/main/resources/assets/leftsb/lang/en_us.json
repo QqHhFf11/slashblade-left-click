@@ -1,0 +1,5 @@
+{
+  "leftsb.configuration.title": "SlashBlade Left Click",
+  "leftsb.configuration.allowOffhandRightClick": "Allow offhand right-click",
+  "leftsb.configuration.allowOffhandRightClick.tooltip": "Allow normal offhand item use while holding a SlashBlade in the main hand. Main-hand item use stays intercepted. Default: Off."
+}

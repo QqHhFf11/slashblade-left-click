@@ -1,12 +1,16 @@
 package com.qhf.leftsb.mixin;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import com.qhf.leftsb.ClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -29,11 +33,31 @@ public abstract class MixinMinecraft {
             Player player,
             InteractionHand hand
     ) {
-        if (isSlashBlade(player)) {
+        if (isSlashBlade(player)
+                && (hand == InteractionHand.MAIN_HAND
+                || !ClientConfig.allowOffhandRightClick()
+                || leftsb$isSyntheticUse())) {
             return InteractionResult.PASS;
         }
 
         return gameMode.useItem(player, hand);
+    }
+
+    // The original left-click handlers set keyUse down to sustain SlashBlade attacks.
+    // Do not let that synthetic hold initiate offhand item use.
+    @Unique
+    private boolean leftsb$isSyntheticUse() {
+        Minecraft mc = (Minecraft) (Object) this;
+        if (!mc.options.keyAttack.isDown()) {
+            return false;
+        }
+        InputConstants.Key key = mc.options.keyUse.getKey();
+        long window = mc.getWindow().getWindow();
+        return switch (key.getType()) {
+            case MOUSE -> GLFW.glfwGetMouseButton(window, key.getValue()) != GLFW.GLFW_PRESS;
+            case KEYSYM -> key.getValue() < 0 || !InputConstants.isKeyDown(window, key.getValue());
+            case SCANCODE -> true;
+        };
     }
 
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
