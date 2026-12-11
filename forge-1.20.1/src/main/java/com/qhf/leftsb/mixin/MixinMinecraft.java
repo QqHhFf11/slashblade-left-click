@@ -2,6 +2,7 @@ package com.qhf.leftsb.mixin;
 
 import com.qhf.leftsb.ClientConfig;
 import com.qhf.leftsb.SyntheticUseState;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
@@ -14,6 +15,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -63,6 +65,27 @@ public abstract class MixinMinecraft {
             return InteractionResult.PASS;
         }
         return gameMode.useItemOn(player, hand, hitResult);
+    }
+
+    // While using an offhand item, only a genuine use hold may sustain it.
+    // Keep vanilla's releaseUsingItem call and its network behaviour unchanged.
+    @Redirect(method = "handleKeybinds",
+            slice = @Slice(
+                    from = @At(value = "FIELD",
+                            target = "Lnet/minecraft/client/Options;keyUse:Lnet/minecraft/client/KeyMapping;", ordinal = 0),
+                    to = @At(value = "INVOKE",
+                            target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;releaseUsingItem(Lnet/minecraft/world/entity/player/Player;)V")
+            ),
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;isDown()Z"))
+    private boolean leftsb$keepUsingItem(KeyMapping mapping) {
+        Minecraft mc = (Minecraft) (Object) this;
+        if (mapping == mc.options.keyUse && mc.player != null
+                && mc.player.getUsedItemHand() == InteractionHand.OFF_HAND
+                && isSlashBlade(mc.player)) {
+            return mapping.isDown() && ClientConfig.allowOffhandRightClick()
+                    && mc.isWindowActive() && SyntheticUseState.permitsOffhand(false);
+        }
+        return mapping.isDown();
     }
 
     @Unique
